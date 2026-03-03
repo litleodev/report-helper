@@ -1,0 +1,22 @@
+services:
+  # Redis service
+  redis:
+    image: redis:alpine
+    container_name: report-helper-redis
+    ports:
+      - "6379:6379"
+    restart: always
+
+  # Report Helper service
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: report-helper-app
+    environment:
+      # Pass the redis service name as the host
+      - REDIS_HOST=redis
+    depends_on:
+      # Ensure Redis starts before the Python app
+      - redis
+    restart: always
